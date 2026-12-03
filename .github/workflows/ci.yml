@@ -34,3 +34,25 @@ jobs:
       - name: Clean disposable CI database
         if: always()
         run: docker compose -p windops-ci down --volumes --remove-orphans
+
+  private-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate disposable credentials
+        run: |
+          echo "WINDOPS_DEMO_TOKEN=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "WINDOPS_DEMO_DB_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+      - name: Build and start isolated private API
+        run: docker compose -p windops-private-ci -f compose.demo.yaml up -d --build --wait --wait-timeout 240
+      - name: Verify private demo access
+        run: node scripts/private-demo-smoke.mjs
+      - name: Show container state
+        if: always()
+        run: docker compose -p windops-private-ci -f compose.demo.yaml ps
+      - name: Remove disposable private CI database
+        if: always()
+        run: docker compose -p windops-private-ci -f compose.demo.yaml down --volumes --remove-orphans

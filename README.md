@@ -118,6 +118,12 @@ Example POST request to `/turbines`:
 {"name":"T-01","location":"Cascais","capacityKw":2500}
 ```
 
+## Private demo candidate
+
+The normal local academic mode remains unchanged. The separate `compose.demo.yaml` stack binds the API to `127.0.0.1:8083`, uses a dedicated PostgreSQL database and does not publish the database port. It requires a private, independently generated 64-character lowercase hexadecimal `WINDOPS_DEMO_TOKEN` and a separate hexadecimal `WINDOPS_DEMO_DB_PASSWORD`. Keep both in a private environment file outside Git; never reuse development passwords. The token must be sent in the Authorization Bearer header, not a URL. Only the health handler is exempt. An invalid or missing token in token mode prevents application startup or denies requests.
+
+The shared token is **only a private rehearsal gate**. It is not individual identity, role-based authorization, tenant isolation or production authentication. An authorized operator can mutate the isolated synthetic dataset. Do not expose it directly to the internet, distribute a shared privileged token to visitors or use it for real operational data. Resource limits are proposed, not measured on EC2. CI starts a separate disposable stack and checks unauthorized and authorized requests; no deployment is configured. The private demo must pass its new pipeline before any real pilot. Storage mapping, lifecycle controls, stable HTTPS, rate limits and public access design remain future work.
+
 ## Concepts to discuss in an interview
 
 1. **NestJS:** controllers handle HTTP requests, services implement business logic, DTOs validate input, and providers use dependency injection.

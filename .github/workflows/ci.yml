@@ -20,3 +20,17 @@ jobs:
         run: npm run build
       - name: Validate Docker image build
         run: docker build -t windops-api:ci .
+
+      - name: Validate isolated Compose stack
+        run: |
+          docker compose -p windops-ci up -d --wait --wait-timeout 180
+          node scripts/compose-smoke.mjs
+          docker compose -p windops-ci restart api
+          docker compose -p windops-ci up -d --wait --wait-timeout 180
+          node scripts/compose-smoke.mjs --verify-persistence
+      - name: Capture service status
+        if: always()
+        run: docker compose -p windops-ci ps
+      - name: Clean disposable CI database
+        if: always()
+        run: docker compose -p windops-ci down --volumes --remove-orphans

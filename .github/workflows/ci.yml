@@ -44,8 +44,12 @@ jobs:
           node-version: '22'
       - name: Generate disposable credentials
         run: |
-          echo "WINDOPS_DEMO_TOKEN=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
-          echo "WINDOPS_DEMO_DB_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+          value="$(openssl rand -hex 32)"
+          echo "::add-mask::$value"
+          printf 'WINDOPS_DEMO_TOKEN=%s\n' "$value" >> "$GITHUB_ENV"
+          value="$(openssl rand -hex 32)"
+          echo "::add-mask::$value"
+          printf 'WINDOPS_DEMO_DB_PASSWORD=%s\n' "$value" >> "$GITHUB_ENV"
       - name: Build and start isolated private API
         run: docker compose -p windops-private-ci -f compose.demo.yaml up -d --build --wait --wait-timeout 240
       - name: Verify private demo access

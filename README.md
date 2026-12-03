@@ -2,7 +2,7 @@
 
 **Independent educational project** built to learn NestJS, TypeScript, REST APIs, PostgreSQL, Docker and GitHub Actions. It uses fictional wind turbine and maintenance data. **It is not an ANNEA or FloLabs project.**
 
-> **Validation status (22 October 2026):** GitHub Actions successfully completed the unit tests, application build and Docker image build. Running the full stack locally with Docker Compose has not yet been confirmed. This project has not been deployed or validated in production.
+> **Validation status (3 December 2026, PR #3):** [GitHub Actions](https://github.com/danielatorresalmeida/WindOps_API_NestJS_Docker/actions/runs/47205814675) passed unit tests, application and image builds, and isolated Docker Compose integration tests against PostgreSQL. Persistence after API restart was verified in CI. A local workstation run and AWS deployment have not been confirmed.
 
 ## Features
 
@@ -124,11 +124,11 @@ Example POST request to `/turbines`:
 2. **PostgreSQL:** relational data, foreign keys and versioned migrations make the schema reproducible.
 3. **Docker:** a multi-stage Dockerfile separates build and runtime dependencies; Compose connects the API and database; health checks report service readiness.
 4. **CI:** GitHub Actions runs tests, builds the TypeScript application and validates the Docker image build; there is no automatic deployment.
-5. **Limitations:** authentication, authorization, pagination, observability and database integration tests are not covered by the current implementation or CI workflow. **Do not expose this API publicly** before implementing appropriate security.
+5. **Limitations:** authentication, authorization, pagination and observability remain unimplemented; the Compose CI smoke checks cover selected database integration paths. **Do not expose this API publicly** before implementing appropriate security.
 
 ## Planned improvements
 
-- Add PostgreSQL integration tests to the CI pipeline.
+- Expand the PostgreSQL integration tests to cover additional failure and concurrency cases.
 - Add simulated metrics and alerts (for example, hours since last maintenance).
 - Build a Next.js frontend, keeping it separate from the NestJS backend.
 - Implement authentication, authorization, secrets management and secure deployment.
@@ -143,7 +143,7 @@ git commit -m "docs: describe your change"
 git push -u origin feature/your-change
 ```
 
-Use a dedicated feature branch for each improvement and open a pull request after testing. Keep documentation about Docker validation accurate: CI image builds are verified, but local Compose operation has not yet been confirmed.
+Use a dedicated feature branch for each improvement and open a pull request after testing. Keep documentation about Docker validation accurate: CI image builds and isolated Compose integration tests are verified on PR #3; local workstation operation and AWS deployment remain unconfirmed.
 
 ## License
 

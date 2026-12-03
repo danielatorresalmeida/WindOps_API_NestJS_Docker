@@ -42,9 +42,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    networks: [demo]
+    networks: [demo, loopback_ingress]
 volumes:
   demo_data:
 networks:
   demo:
     internal: true
+  loopback_ingress:
+    driver: bridge

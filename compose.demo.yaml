@@ -1,0 +1,52 @@
+# Isolated private pilot only. Never expose the API directly to the internet.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: "no"
+    environment:
+      POSTGRES_USER: windops_demo
+      POSTGRES_PASSWORD: ${WINDOPS_DEMO_DB_PASSWORD:?Provide a separate private hexadecimal password}
+      POSTGRES_DB: windops_demo
+    volumes:
+      - demo_data:/var/lib/postgresql/data
+    mem_limit: 512m
+    pids_limit: 128
+    cpus: 0.75
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "windops_demo", "-d", "windops_demo"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [demo]
+  api:
+    build: .
+    restart: "no"
+    environment:
+      DATABASE_URL: postgresql://windops_demo:${WINDOPS_DEMO_DB_PASSWORD:?Provide a separate private hexadecimal password}@db:5432/windops_demo
+      PORT: "3000"
+      NODE_ENV: production
+      WINDOPS_DEMO_MODE: token
+      WINDOPS_DEMO_TOKEN: ${WINDOPS_DEMO_TOKEN:?Provide a separate private 64-character hexadecimal token}
+    ports:
+      - "127.0.0.1:8083:3000"
+    mem_limit: 384m
+    pids_limit: 128
+    cpus: 0.75
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [demo, loopback_ingress]
+volumes:
+  demo_data:
+networks:
+  demo:
+    internal: true
+  loopback_ingress:
+    driver: bridge
